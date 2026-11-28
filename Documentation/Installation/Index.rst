@@ -45,9 +45,21 @@ Extension Configuration
 :guilabel:`Admin Tools > Settings > Extension Configuration > cacheopt`
 
 ``enableStarttimeDiscovery`` (default: enabled)
-   Caps the page cache lifetime for content referenced via a shortcut, a
-   RECORDS TypoScript object, or a CONTENT cObject that is currently hidden
-   due to a future starttime, so the cache is refreshed once that content
-   becomes visible. This is implemented via Xclass overrides of TYPO3
-   core's :php:`RelationHandler` and :php:`ContentObjectRenderer`. Disable
-   this setting if you experience issues related to these overrides.
+   Caps the page cache lifetime for records and pages that are currently
+   hidden due to a future starttime, so the cache is refreshed once they
+   become visible:
+
+   - content referenced via a shortcut, a RECORDS TypoScript object, or a
+     CONTENT cObject. This is implemented via Xclass overrides of TYPO3
+     core's :php:`RelationHandler` and :php:`ContentObjectRenderer`.
+   - pages below the parents of a menu of subpages (the default menu and
+     ``special = directory``), via TYPO3 core's :php:`FilterMenuItemsEvent`
+     and one database query per generated page that contains such a menu.
+     A directory menu whose ``special.value`` comes from stdWrap and that
+     has no visible subpage yet is not covered, since the event does not
+     contain the resolved value.
+
+   Disable this setting if you experience issues related to the overrides.
+   Menus then show pages with a future starttime only once the page cache
+   expires. The endtime of rendered content and of pages listed in menus
+   caps the page cache lifetime regardless of this setting.

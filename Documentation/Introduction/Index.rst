@@ -38,5 +38,14 @@ It uses an enhanced tag handling to clear the cache in these use cases:
   content that is actually rendered. This can be disabled via the
   extension configuration, see :ref:`installation`.
 
+- The page cache lifetime is capped by the endtime of every page listed in
+  a menu and by the earliest future starttime of a page below the parents
+  of a menu of subpages (the default menu and ``special = directory``).
+  TYPO3 core ignores both, so a menu on a cached page lists a page after
+  its endtime and misses a page after its starttime until the cache
+  expires (`Forge #14277 <https://forge.typo3.org/issues/14277>`__). The
+  starttime part can be disabled via the extension configuration, see
+  :ref:`installation`.
+
 
 
