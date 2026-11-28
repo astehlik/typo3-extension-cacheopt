@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Tx\Cacheopt\Cache\CacheLifetimeEventListener;
+use Tx\Cacheopt\Cache\MenuLifetimeCollector;
 use Tx\Cacheopt\CacheOptimizerFiles;
 use Tx\Cacheopt\TagCollector\FileTagCollector;
 use TYPO3\CMS\Core\Resource\Event\AfterFileAddedEvent;
@@ -16,6 +17,7 @@ use TYPO3\CMS\Core\Resource\Event\AfterFileMovedEvent;
 use TYPO3\CMS\Core\Resource\Event\AfterFileRenamedEvent;
 use TYPO3\CMS\Core\Resource\Event\AfterFileReplacedEvent;
 use TYPO3\CMS\Core\Resource\Event\GeneratePublicUrlForResourceEvent;
+use TYPO3\CMS\Frontend\Event\FilterMenuItemsEvent;
 use TYPO3\CMS\Frontend\Event\ModifyCacheLifetimeForPageEvent;
 
 return static function (ContainerConfigurator $containerConfigurator, ContainerBuilder $container): void {
@@ -70,6 +72,16 @@ return static function (ContainerConfigurator $containerConfigurator, ContainerB
             'event' => ModifyCacheLifetimeForPageEvent::class,
             'method' => '__invoke',
             'identifier' => 'cacheopt/cache-lifetime-event-listener',
+        ]
+    );
+
+    $menuLifetimeCollector = $container->registerForAutoconfiguration(MenuLifetimeCollector::class);
+    $menuLifetimeCollector->addTag(
+        'event.listener',
+        [
+            'event' => FilterMenuItemsEvent::class,
+            'method' => '__invoke',
+            'identifier' => 'cacheopt/menu-lifetime-collector',
         ]
     );
 };

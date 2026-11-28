@@ -27,10 +27,25 @@ use TYPO3\CMS\Core\SingletonInterface;
 class ContentLifetimeRegistry implements SingletonInterface
 {
     /**
+     * Parent pages of the menus rendered on the current page, see MenuLifetimeCollector.
+     *
+     * @var array<int, true>
+     */
+    protected array $menuParentPageUids = [];
+
+    /**
      * The earliest upcoming starttime/endtime timestamp found so far, or
      * PHP_INT_MAX if none was registered yet.
      */
     protected int $minimumTimestamp = PHP_INT_MAX;
+
+    /**
+     * @return list<int>
+     */
+    public function getMenuParentPageUids(): array
+    {
+        return array_keys($this->menuParentPageUids);
+    }
 
     /**
      * Returns the earliest upcoming starttime/endtime timestamp registered
@@ -58,6 +73,19 @@ class ContentLifetimeRegistry implements SingletonInterface
             }
 
             $this->registerTimestamp((int)$record[$columnName]);
+        }
+    }
+
+    /**
+     * Registers the parent pages of a rendered menu, so that a subpage with a future starttime, which the menu does
+     * not contain yet, caps the page cache lifetime.
+     */
+    public function registerMenuParentPageUids(int ...$pageUids): void
+    {
+        foreach ($pageUids as $pageUid) {
+            if ($pageUid > 0) {
+                $this->menuParentPageUids[$pageUid] = true;
+            }
         }
     }
 
