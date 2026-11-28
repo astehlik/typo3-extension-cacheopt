@@ -14,20 +14,32 @@ namespace Tx\Cacheopt\Cache;
  * The TYPO3 project - inspiring people to share!                         *
  *                                                                        */
 
+use Tx\Cacheopt\Database\UpcomingPageRepository;
 use TYPO3\CMS\Frontend\Event\ModifyCacheLifetimeForPageEvent;
 
 /**
  * Caps the page cache lifetime according to the starttime/endtime values
- * collected by the ContentTagCollector while the page was rendered.
+ * collected by the ContentTagCollector and the MenuLifetimeCollector while
+ * the page was rendered.
  */
 class CacheLifetimeEventListener
 {
     public function __construct(
         private readonly ContentLifetimeRegistry $contentLifetimeRegistry,
+        private readonly UpcomingPageRepository $upcomingPageRepository,
     ) {}
 
     public function __invoke(ModifyCacheLifetimeForPageEvent $event): void
     {
+        // One query for all menus of the page instead of one per menu.
+        $upcomingStarttime = $this->upcomingPageRepository->findFirstStarttimeBelow(
+            $this->contentLifetimeRegistry->getMenuParentPageUids(),
+            (int)$GLOBALS['EXEC_TIME']
+        );
+        if ($upcomingStarttime !== null) {
+            $this->contentLifetimeRegistry->registerTimestamp($upcomingStarttime);
+        }
+
         $minimumTimestamp = $this->contentLifetimeRegistry->getMinimumTimestamp();
         if ($minimumTimestamp === PHP_INT_MAX) {
             return;

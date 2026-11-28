@@ -20,6 +20,9 @@ This Extension optimizes the cache clearing behavior of TYPO3:
   shortcut, a RECORDS TypoScript object, or a CONTENT cObject that is
   currently hidden due to a future starttime, so the cache is
   refreshed once that content becomes visible.
+* The page cache lifetime is capped by the endtime of every page listed
+  in a menu and by the earliest future starttime of a page below the
+  parents of a menu of subpages, so menus show and hide pages on time.
 
 ## More documentation
 
